@@ -78,7 +78,7 @@ onUnmounted(() => {
     <div class="toolbar">
       <div>
         <h1>验证密钥</h1>
-        <p class="page-desc">有效期约 1 小时。剩余超过 15 分钟时刷新本页沿用当前密钥；不足 15 分钟或点「重新生成」会签发新密钥并作废旧密钥。</p>
+        <p class="page-desc">有效期约 1 小时。剩余 &gt; 15 分钟时刷新本页沿用当前密钥；不足 15 分钟或点「重新生成」会签发新密钥并作废旧密钥。</p>
       </div>
     </div>
     <p v-if="error" class="error">{{ error }}</p>

@@ -144,7 +144,7 @@ function podsStatTitle(id) {
     const trunc = s.truncated ? ' · 可能触达扫描上限' : ''
     return t ? `来自巡检缓存 · ${t}${trunc}` : `来自巡检缓存${trunc}`
   }
-  return '仅抽样部分命名空间，数字可能偏低'
+  return '仅抽样部分命名空间，数字可能不全'
 }
 
 function inspectAgeMs(insp) {
@@ -1024,8 +1024,8 @@ onUnmounted(() => {
 <template>
   <div>
     <h1>概览</h1>
-    <p class="page-desc">查看已导入的全部 kubeconfig。点「选用」会设为顶部当前集群，供工作负载、巡检、告警使用。Pods / 异常 Pod 优先展示巡检缓存<template v-if="canWrite">；当前选用集群缓存超过 10 分钟会自动实时巡检一次，也可点「刷新 Pods」立即更新</template>。尚未巡检时才退回命名空间抽样。全部配置的定时巡检摘要在「巡检」页。节点与用量在「工作负载」。</p>
-    <div v-if="!clusters.length" class="empty">{{ canWrite ? '请先导入 kubeconfig（页脚双击 kubeconfig）。' : '暂无集群配置。' }}</div>
+    <p class="page-desc">已导入的集群一览。「选用」设为顶部当前集群。Pods / 异常 Pod 优先用巡检缓存<template v-if="canWrite">；缓存超 10 分钟会自动补巡，也可点「刷新 Pods」</template>。摘要见「巡检」，节点与用量见「工作负载」。</p>
+    <div v-if="!clusters.length" class="empty">{{ canWrite ? '请先导入集群配置（页脚双击 K8s）。' : '暂无集群配置。' }}</div>
     <div v-else class="cluster-list">
       <div
         v-for="c in sortedClusters"
@@ -1091,12 +1091,12 @@ onUnmounted(() => {
         <div v-if="cardOf(c.id).error" class="error-block">
           <p class="error" style="white-space: pre-wrap; margin: 0">{{ cardOf(c.id).error }}</p>
           <p v-if="isDNSError(cardOf(c.id).error)" class="hint">
-            域名无法解析（走的是集群 DNS）。请到
+            域名无法解析。请到
             <RouterLink v-if="canWrite" to="/clusters">Hosts</RouterLink>
-            <template v-else>Hosts（需可操作权限，页脚双击 kubeconfig）</template>
-            添加映射，例如：
+            <template v-else>Hosts（需可操作权限，页脚双击 K8s）</template>
+            添加映射，例如
             <code>10.80.238.34 {{ dnsHostHint(c, cardOf(c.id).error) || 'api-host' }}</code>
-            ，保存后再刷新本页。
+            ，保存后刷新本页。
           </p>
         </div>
 
@@ -1266,22 +1266,22 @@ onUnmounted(() => {
           <button type="button" class="btn btn-sm" @click="closeDetail">关闭</button>
         </div>
       </div>
-      <p v-if="detail.sampled" class="muted sample-hint">仅抽样前 {{ detail.sampleLimit }} 个命名空间，与卡片数字一致。尚未巡检或探测失败时退回抽样。</p>
+      <p v-if="detail.sampled" class="muted sample-hint">仅抽样前 {{ detail.sampleLimit }} 个命名空间（与卡片一致）；尚未巡检或探测失败时退回抽样。</p>
       <p v-else-if="detail.fromInspect && detail.kind === 'pods'" class="muted sample-hint">
-        共 {{ detail.scanPods }} 个 Pod，来自定时巡检扫描<template v-if="fmtInspectTime(detail.inspectAt)">（{{ fmtInspectTime(detail.inspectAt) }}）</template>。
-        <template v-if="detail.truncated">扫描可能触达上限，数字接近上限时请到工作负载核对。</template>
-        完整列表请点「去工作负载」。
+        共 {{ detail.scanPods }} 个 Pod，来自定时巡检<template v-if="fmtInspectTime(detail.inspectAt)">（{{ fmtInspectTime(detail.inspectAt) }}）</template>。
+        <template v-if="detail.truncated">扫描可能触达上限，请到工作负载核对。</template>
+        完整列表点「去工作负载」。
       </p>
       <p v-else-if="detail.fromInspect && detail.kind === 'badPods'" class="muted sample-hint">
-        来自定时巡检的 Pod 问题（含 CrashLoop / 未就绪等，不限于 Phase）。
-        <template v-if="fmtInspectTime(detail.inspectAt)">巡检时间 {{ fmtInspectTime(detail.inspectAt) }}。</template>
+        巡检发现的 Pod 问题（CrashLoop / 未就绪等）。
+        <template v-if="fmtInspectTime(detail.inspectAt)">时间 {{ fmtInspectTime(detail.inspectAt) }}。</template>
       </p>
       <p v-else-if="detail.kind === 'largePods'" class="muted sample-hint">
-        非持久化存储（ephemeral）占用超过 5Gi 的 Pod，级别为警告。
-        <template v-if="fmtInspectTime(detail.inspectAt)">巡检时间 {{ fmtInspectTime(detail.inspectAt) }}。</template>
+        非持久化占用 &gt; 5Gi 的 Pod（警告）。
+        <template v-if="fmtInspectTime(detail.inspectAt)">时间 {{ fmtInspectTime(detail.inspectAt) }}。</template>
       </p>
       <p v-else-if="detail.kind === 'nfsUsage'" class="muted sample-hint">
-        默认 NFS SC（或唯一 NFS SC）的共享盘使用率；≥80% 为严重。
+        默认（或唯一）NFS SC 使用率；≥80% 为严重。
         <template v-if="fmtInspectTime(detail.inspectAt)">巡检时间 {{ fmtInspectTime(detail.inspectAt) }}。</template>
       </p>
       <p v-if="detail.error" class="error">{{ detail.error }}</p>
@@ -1370,11 +1370,11 @@ onUnmounted(() => {
             </tr>
           </tbody>
         </table>
-        <div v-else-if="detail.fromInspect && detail.kind === 'pods'" class="empty">完整 Pod 列表请到「工作负载」查看。</div>
+        <div v-else-if="detail.fromInspect && detail.kind === 'pods'" class="empty">完整 Pod 列表请到「工作负载」。</div>
         <div v-else-if="detail.kind === 'largePods'" class="empty">
           {{ cardOf(detail.clusterId).stats.largePodSkipped
             ? `未探测：${cardOf(detail.clusterId).stats.largePodSkipped}`
-            : '当前没有超过 5Gi 非持久化占用的 Pod。' }}
+            : '暂无超过 5Gi 非持久化占用的 Pod。' }}
         </div>
         <div v-else class="empty">暂无数据。</div>
       </template>

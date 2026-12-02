@@ -1203,9 +1203,9 @@ watch([ns, tab], async () => {
   <div>
     <h1>工作负载</h1>
     <p class="page-desc">
-      查看与运维节点 / Pod / 控制器 / Service / ConfigMap。节点含状态、IP、版本与 CPU / 内存（可分配 / 已使用，依赖 metrics-server）；名称 / 状态 / IP / CPU / 内存表头可点击排序（默认按名称）。Pod 指标按 Pod 聚合 CPU / 内存，并含非持久化存储用量；需选择命名空间。当前选用集群在 TTL 内复用列表并合并重复请求；切页不先清空。
+      运维节点 / Pod / 控制器 / Service / ConfigMap。节点含状态、IP、版本与 CPU / 内存（依赖 metrics-server）；表头可排序。Pod 需先选命名空间，含 CPU / 内存与非持久化占用。
     </p>
-    <div v-if="!currentClusterId" class="empty">请先在顶部选择当前集群，或到「概览」里点选用。</div>
+    <div v-if="!currentClusterId" class="empty">请先在顶部选择当前集群，或到「概览」点「选用」。</div>
     <template v-else>
       <div class="toolbar">
         <div class="tabs">
@@ -1333,7 +1333,7 @@ watch([ns, tab], async () => {
       </template>
 
       <div v-else-if="isNodesTab" class="muted">Project 凭证无法查看节点。</div>
-      <div v-else-if="!ns" class="empty">请选择命名空间后再加载资源。</div>
+      <div v-else-if="!ns" class="empty">请先选择命名空间。</div>
       <template v-else>
       <p v-if="isMetricsTab ? metricsBusy : loading" class="muted">加载中…</p>
       <p v-else-if="isMetricsTab ? metricsRefreshing : refreshing" class="muted">更新中…</p>
@@ -1393,7 +1393,7 @@ watch([ns, tab], async () => {
           </tbody>
         </table>
         <div v-else-if="!loading" class="empty">
-          {{ filterActive && rows.length ? '没有匹配所选条件的控制器。' : '该命名空间下暂无 Deployment / StatefulSet / DaemonSet。' }}
+          {{ filterActive && rows.length ? '没有匹配的控制器。' : '该命名空间下暂无 Deployment / StatefulSet / DaemonSet。' }}
         </div>
       </template>
 
@@ -1483,7 +1483,7 @@ watch([ns, tab], async () => {
           </tbody>
         </table>
         <div v-else-if="!metricsBusy && (filterActive || (!metricsTip && !storageTip))" class="empty">
-          {{ filterActive ? '所选控制器下暂无 Pod 指标。' : (metricsTip ? '无法加载 Pod 指标。' : '该命名空间下暂无 Pod 指标数据。') }}
+          {{ filterActive ? '所选控制器下暂无 Pod 指标。' : (metricsTip ? '无法加载 Pod 指标。' : '该命名空间下暂无 Pod 指标。') }}
         </div>
       </template>
       </template>

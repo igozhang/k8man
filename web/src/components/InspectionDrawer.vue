@@ -91,11 +91,11 @@ function probeLine(d) {
   const st = probeStatusOf(d)
   if (st === 'ok') {
     const elapsed = d.elapsedMs ? `，耗时 ${d.elapsedMs}ms` : ''
-    return `kubeconfig 有效${elapsed}`
+    return `配置有效${elapsed}`
   }
   const err = d.probeError || d?.probe?.lastError || ''
   if (st === 'error' || err) {
-    return err ? `kubeconfig 无效：${err}` : 'kubeconfig 无效'
+    return err ? `配置无效：${err}` : '配置无效'
   }
   return '尚未巡检'
 }
@@ -104,8 +104,8 @@ function emptyHint(d) {
   if (running.value) return '实时巡检进行中…'
   const st = probeStatusOf(d)
   if (st === 'ok') return '本轮巡检未发现问题。'
-  if (st === 'error') return 'kubeconfig 无效，未做诊断扫描。'
-  return d?.summary || '尚无巡检记录；打开后将自动触发实时巡检。'
+  if (st === 'error') return '配置无效，未做诊断扫描。'
+  return d?.summary || '尚无巡检记录；打开后将自动实时巡检。'
 }
 
 function logSourceSummary(row) {

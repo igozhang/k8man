@@ -40,8 +40,8 @@ function onLogout() {
   <div>
     <div class="toolbar">
       <div>
-        <h1>IGO密钥认证</h1>
-        <p class="page-desc">默认只读。输入有效密钥后可进行导入、重启、扩缩容等写操作；保持可操作直至主动退出或密钥过期（刷新/跳转不丢失）。也可在页眉双击「只读 / 可操作」切换。</p>
+        <h1>IGO 密钥认证</h1>
+        <p class="page-desc">默认只读。输入有效密钥后可导入、重启、扩缩容等；保持可操作直至退出或密钥过期（刷新 / 跳转不丢失）。也可双击页眉「只读 / 可操作」切换。</p>
       </div>
     </div>
 
@@ -56,7 +56,7 @@ function onLogout() {
           autocomplete="off"
           spellcheck="false"
           maxlength="8"
-          placeholder="Input your password ："
+          placeholder="输入密钥"
           @keydown.enter.prevent="submit"
         />
       </div>

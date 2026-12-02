@@ -135,7 +135,7 @@ const inspectHasRun = computed(() => inspectItems.value.some((it) => !!it.checke
 const inspectMeta = computed(() => {
   const items = inspectItems.value
   const n = items.length
-  if (!n) return '暂无 kubeconfig'
+  if (!n) return '暂无集群'
   let last = null
   let next = null
   for (const it of items) {
@@ -148,7 +148,7 @@ const inspectMeta = computed(() => {
       if (!Number.isNaN(t.getTime()) && (!next || t < next)) next = t
     }
   }
-  const parts = [`${n} 个配置`]
+  const parts = [`${n} 个集群`]
   if (last) parts.push(`上次 ${fmtInspectTime(last)}`)
   if (next) parts.push(`下次 ${fmtInspectTime(next)}`)
   const { critical, error: errorN, warning, info } = inspectCounts.value
@@ -371,7 +371,7 @@ async function previewInspectReport() {
   if (inspectPreviewBusy.value || inspectExportBusy.value) return
   const { period, scope, clusterId } = inspectExportParams()
   if (scope === 'current' && !clusterId) {
-    inspectError.value = '请先选择 kubeconfig（当前基地）'
+    inspectError.value = '请先选择集群'
     return
   }
   inspectError.value = ''
@@ -407,13 +407,13 @@ async function previewInspectReport() {
 
 async function exportInspectReport() {
   if (!canWrite.value) {
-    inspectError.value = '导出需运维写权限（将同步到运维文档「巡检报告」）'
+    inspectError.value = '导出需可操作权限（将同步到运维文档「巡检报告」）'
     return
   }
   if (inspectExportBusy.value || inspectPreviewBusy.value) return
   const { period, scope, clusterId } = inspectExportParams()
   if (scope === 'current' && !clusterId) {
-    inspectError.value = '请先选择 kubeconfig（当前基地）'
+    inspectError.value = '请先选择集群'
     return
   }
   inspectError.value = ''
@@ -473,7 +473,7 @@ onMounted(() => {
   <div>
     <h1>巡检</h1>
     <p class="page-desc">
-      对每个 kubeconfig 约 2 小时一轮。后台<strong>有界并发</strong>（默认同时 4 路，积压可扩至 8）；两次成功开始至少间隔约 2 秒；同一集群同时只跑一轮。每轮先 Probe（同 KubeConfig「测试」）并回写状态，通过后再扫描节点、负载、Pod 与事件（Project 凭证跳过节点）。节点与 Pod 用量请到「工作负载」查看。定级见下方「基线与降级机制」（含 Restarts）。下方按集群分块展示摘要（每块最多 3 条，只含严重/错误/警告；仅有提示时不单独成块）；点击块在右侧抽屉查看该配置详情<template v-if="canWrite">并触发实时巡检</template>。「预览 / 导出巡检报告」基于各基地<strong>最新快照</strong>生成 Markdown（按日/周/月窗口筛 `sinceAt`）；导出需写权限，并同步一份到运维文档「巡检报告」。
+      各集群约 2 小时一轮：先连通探测，再扫节点 / 负载 / Pod / 事件（Project 凭证跳过节点）。摘要按集群分块（每块最多 3 条，仅严重/错误/警告）<template v-if="canWrite">；点击可看详情并实时巡检</template>。报告基于最新快照按日/周/月筛选；导出需可操作权限，并同步到运维文档「巡检报告」。定级见下方「基线与降级机制」。
     </p>
 
     <section class="panel inspect-box">
@@ -485,8 +485,8 @@ onMounted(() => {
         </div>
       </div>
       <div class="toolbar toolbar-start inspect-actions">
-        <select v-model="inspectTargetId" aria-label="巡检目标 kubeconfig">
-          <option value="">选择 kubeconfig</option>
+        <select v-model="inspectTargetId" aria-label="巡检目标集群">
+          <option value="">选择集群</option>
           <option v-for="it in inspectItems" :key="it.clusterId" :value="it.clusterId">
             {{ it.clusterName }}
           </option>
@@ -497,7 +497,7 @@ onMounted(() => {
             class="btn btn-sm"
             type="button"
             :disabled="!inspectTargetId || inspecting"
-            :title="inspectTargetId ? '先展示缓存并立即实时巡检' : '请先选择 kubeconfig'"
+            :title="inspectTargetId ? '先展示缓存并立即实时巡检' : '请先选择集群'"
             @click="runInspect"
           >{{ inspecting ? '巡检中…' : '一键巡检' }}</button>
           <button
@@ -510,7 +510,7 @@ onMounted(() => {
             v-model="inspectExportPeriod"
             class="inspect-export-select"
             aria-label="报告周期"
-            title="报告周期（基于最新快照，按问题 sinceAt 筛入窗口）"
+            title="按最新快照中问题出现时间筛入日/周/月窗口"
           >
             <option value="day">日</option>
             <option value="week">周</option>
@@ -520,16 +520,16 @@ onMounted(() => {
             v-model="inspectExportScope"
             class="inspect-export-select"
             aria-label="报告范围"
-            title="当前基地 = 左侧所选 kubeconfig"
+            title="当前集群 = 左侧所选"
           >
-            <option value="all">所有基地</option>
-            <option value="current">当前基地</option>
+            <option value="all">全部集群</option>
+            <option value="current">当前集群</option>
           </select>
           <button
             class="btn btn-sm"
             type="button"
             :disabled="inspectPreviewBusy || inspectExportBusy || (inspectExportScope === 'current' && !inspectTargetId)"
-            :title="inspectExportScope === 'current' && !inspectTargetId ? '请先选择 kubeconfig' : '预览 Markdown 报告'"
+            :title="inspectExportScope === 'current' && !inspectTargetId ? '请先选择集群' : '预览 Markdown 报告'"
             @click="previewInspectReport"
           >{{ inspectPreviewBusy ? '生成中…' : '预览' }}</button>
           <button
@@ -537,19 +537,19 @@ onMounted(() => {
             type="button"
             :disabled="!canWrite || inspectExportBusy || inspectPreviewBusy || (inspectExportScope === 'current' && !inspectTargetId)"
             :title="!canWrite
-              ? '导出需运维写权限（将同步到运维文档）'
-              : (inspectExportScope === 'current' && !inspectTargetId ? '请先选择 kubeconfig' : '下载 MD 并同步到运维文档「巡检报告」')"
+              ? '导出需可操作权限（将同步到运维文档）'
+              : (inspectExportScope === 'current' && !inspectTargetId ? '请先选择集群' : '下载 MD 并同步到运维文档「巡检报告」')"
             @click="exportInspectReport"
-          >{{ inspectExportBusy ? '导出中…' : '导出巡检报告' }}</button>
+          >{{ inspectExportBusy ? '导出中…' : '导出报告' }}</button>
         </div>
       </div>
       <p v-if="inspectError" class="error">{{ inspectError }}</p>
       <p v-if="inspectLoading && !inspectItems.length" class="muted">加载巡检结果…</p>
-      <div v-else-if="!inspectItems.length && !inspectError" class="muted">暂无已导入的 kubeconfig。</div>
+      <div v-else-if="!inspectItems.length && !inspectError" class="muted">暂无已导入的集群。</div>
       <div v-else-if="!inspectIssueBlocks.length && inspectItems.length" class="muted">
-        <template v-if="!inspectHasRun">{{ canWrite ? '尚未巡检。后台约两小时一轮，也可选择配置后一键巡检。' : '尚未巡检。后台约两小时一轮。' }}</template>
-        <template v-else-if="inspectCounts.info">无严重 / 错误 / 警告；仅有 {{ inspectCounts.info }} 提示（不当故障刷，点「详情」可看）。</template>
-        <template v-else>全部配置巡检正常。</template>
+        <template v-if="!inspectHasRun">{{ canWrite ? '尚未巡检。后台约两小时一轮，也可选集群后一键巡检。' : '尚未巡检。后台约两小时一轮。' }}</template>
+        <template v-else-if="inspectCounts.info">无严重 / 错误 / 警告；仅有 {{ inspectCounts.info }} 提示（点「详情」可看）。</template>
+        <template v-else>全部集群巡检正常。</template>
       </div>
       <div v-else-if="inspectIssueBlocks.length" class="inspect-cluster-blocks">
         <article

@@ -998,8 +998,7 @@ onUnmounted(() => {
   <div>
     <h1>告警</h1>
     <p class="page-desc">
-      管理飞书告警 Webhook。巡检发现<strong>严重</strong>，或<strong>2 小时内新出现的错误</strong>时自动推送；发出后按告警对象复查（约 3 分钟后每 5 分钟，超过 6 小时改为每 15 分钟）。连通性、控制器副本和节点状态恢复后发送恢复通知，NFS 与大 POD 仍等完整诊断。
-      「诊断」为当前集群即时扫描（定级规则见巡检页「基线与降级机制」）。
+      管理飞书 Webhook：巡检出现<strong>严重</strong>，或<strong>2 小时内新出现的错误</strong>时推送；恢复后发恢复通知（NFS / 大 POD 仍等完整诊断）。「诊断」为当前集群即时扫描，定级见巡检页「基线与降级机制」。
     </p>
 
     <div class="toolbar toolbar-start">
@@ -1020,7 +1019,7 @@ onUnmounted(() => {
               :disabled="!canWrite || muteBusy"
               @change="onMuteToggle"
             />
-            标题含 test / 测试 的集群不向媒介外发（页面仍可查看）
+            标题含 test / 测试 的集群不外发（页面仍可查看）
           </label>
         </div>
       </div>
@@ -1034,7 +1033,7 @@ onUnmounted(() => {
         </div>
       </div>
       <p class="muted alert-rule-hint">
-        推送规则：严重一律推送；错误及以上且问题出现时间在 2 小时内也会推送。同一问题指纹成功推送后去重，消失后再出现会重新推。开启上方屏蔽后，标题含 test / 测试 的集群只巡检不上报媒介。
+        严重一律推送；错误且出现未满 2 小时也会推送。同一问题去重，消失后再现会重推。开启屏蔽后，test / 测试 集群只巡检不外发。
       </p>
       <p v-if="hooksError" class="error">{{ hooksError }}</p>
       <p v-if="hooksLoading && !hooks.length" class="muted">加载中…</p>
@@ -1110,7 +1109,7 @@ onUnmounted(() => {
     </template>
 
     <template v-else>
-      <div v-if="!currentClusterId" class="empty">请先在顶部选择当前集群，或到「概览」里点选用。</div>
+      <div v-if="!currentClusterId" class="empty">请先在顶部选择当前集群，或到「概览」点「选用」。</div>
       <template v-else>
       <div class="panel stats-strip stats-strip-5">
         <button

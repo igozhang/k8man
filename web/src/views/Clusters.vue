@@ -525,14 +525,14 @@ async function openEdit(c) {
       insecureSkipTLS: form.value.insecureSkipTLS
     })
     if (!kubeconfig) {
-      formError.value = '未读到已保存的 kubeconfig。可粘贴或上传替换；留空保存则不覆盖原文。'
+      formError.value = '未读到已保存的配置。可粘贴或上传替换；留空保存则不覆盖原文。'
     }
     await nextTick()
     yamlInput.value?.focus()
     refreshFormHostSuggest()
   } catch (e) {
     if (!editSeq.is(seq)) return
-    formError.value = `加载 kubeconfig 失败：${errMessage(e)}`
+    formError.value = `加载配置失败：${errMessage(e)}`
   } finally {
     if (editSeq.is(seq)) formLoading.value = false
   }
@@ -600,12 +600,12 @@ async function save() {
     )
     const serverOverride = form.value.serverOverride.trim()
     if (formMode.value === 'create' && !kubeconfig) {
-      formError.value = '请粘贴或上传 kubeconfig'
+      formError.value = '请粘贴或上传配置'
       return
     }
     if (!name) {
       formError.value = formMode.value === 'create'
-        ? '请填写标题，或确保 kubeconfig 含 current-context'
+        ? '请填写标题，或确保配置含 current-context'
         : '请填写标题'
       return
     }
@@ -653,7 +653,7 @@ async function save() {
       }
     } else {
       notice.value = wasCreate
-        ? '已导入。可用「测试」检查连通，再用「选用」切到该集群。'
+        ? '已导入。可用「测试」检查连通，再「选用」切到该集群。'
         : '已保存'
     }
     if (savedId && !currentClusterId.value) setCurrentClusterId(savedId)
@@ -754,7 +754,7 @@ async function testForm() {
     return
   }
   if (!kubeconfig) {
-    formError.value = '请粘贴或上传 kubeconfig'
+    formError.value = '请粘贴或上传配置'
     return
   }
   formTesting.value = true
@@ -818,10 +818,10 @@ onUnmounted(() => {
   <div>
     <div class="toolbar">
       <div>
-        <h1>KubeConfig 管理</h1>
-        <p class="page-desc">导入 Rancher 集群管理员或 Project kubeconfig。点「测试」会探测入口是 Rancher 还是非 Rancher（外置 nginx / F5 / 其它转发），结果写在状态列。后台约 2 小时也会巡检并回写状态；改 YAML / API Server / TLS 会清空入口标签与巡检快照。</p>
+        <h1>集群配置</h1>
+        <p class="page-desc">导入 Rancher 集群管理员或 Project 的 kubeconfig。「测试」会识别入口（Rancher / 外置 nginx / F5 等）并写回状态列；改 YAML / API Server / TLS 会清空入口标签与巡检快照。</p>
       </div>
-      <button v-if="canWrite" class="btn btn-primary" @click="openCreate">导入 kubeconfig</button>
+      <button v-if="canWrite" class="btn btn-primary" @click="openCreate">导入配置</button>
     </div>
     <p v-if="error" class="error" style="white-space: pre-wrap">{{ error }}</p>
     <p v-if="notice" class="notice" style="white-space: pre-wrap">{{ notice }}</p>
@@ -898,16 +898,14 @@ onUnmounted(() => {
         </tr>
       </tbody>
     </table>
-    <div v-else class="empty">{{ canWrite ? '暂无集群配置，请导入 kubeconfig。' : '暂无集群配置。' }}</div>
+    <div v-else class="empty">{{ canWrite ? '暂无集群配置，请点「导入配置」。' : '暂无集群配置。' }}</div>
 
     <section class="hosts-section">
       <div class="toolbar">
         <div>
           <h2 class="form-title" style="margin:0">Hosts 管理</h2>
           <p class="page-desc">
-            按系统 hosts 原生格式：<code>IP hostname</code>（示例 <code>10.10.10.10 igozhang.cn</code>）。
-            持久化文件<template v-if="hostsPath">：<code>{{ hostsPath }}</code></template><template v-else>：etc 目录下的 <code>hosts</code></template>。
-            约 2 秒内自动生效。
+            格式 <code>IP hostname</code>（例 <code>10.10.10.10 igozhang.cn</code>），写入<template v-if="hostsPath"> <code>{{ hostsPath }}</code></template><template v-else> etc 目录下的 <code>hosts</code></template>，约 2 秒生效。
           </p>
         </div>
       </div>
@@ -964,13 +962,13 @@ onUnmounted(() => {
           </tr>
         </tbody>
       </table>
-      <div v-else class="empty">{{ canWrite ? '暂无 hosts 记录。DNS 无法解析时在此添加映射。' : '暂无 hosts 记录。' }}</div>
+      <div v-else class="empty">{{ canWrite ? '暂无 Hosts。DNS 不通时可在此添加映射。' : '暂无 Hosts。' }}</div>
     </section>
 
     <div v-if="showForm" class="drawer-backdrop" @click="requestClose"></div>
     <div v-if="showForm" class="drawer drawer-wide cluster-drawer">
       <div class="toolbar">
-        <strong>{{ formMode === 'create' ? '导入 kubeconfig' : `编辑 · ${form.name || '集群'}` }}</strong>
+        <strong>{{ formMode === 'create' ? '导入配置' : `编辑 · ${form.name || '集群'}` }}</strong>
         <div class="actions">
           <button
             class="btn btn-primary btn-sm"
@@ -985,14 +983,14 @@ onUnmounted(() => {
           <button class="btn btn-sm" :disabled="busy || formTesting" @click="requestClose">关闭</button>
         </div>
       </div>
-      <p v-if="formLoading" class="muted">正在加载已保存的 kubeconfig…</p>
+      <p v-if="formLoading" class="muted">正在加载已保存的配置…</p>
       <p v-if="formError" class="error" style="white-space: pre-wrap">{{ formError }}</p>
       <p v-if="formNotice" class="notice" style="white-space: pre-wrap">{{ formNotice }}</p>
 
       <div class="form-row">
         <label>
           标题
-          <span v-if="formMode === 'create'" class="muted">（可留空，将用 kubeconfig 的 current-context）</span>
+          <span v-if="formMode === 'create'" class="muted">（可留空，将用 current-context）</span>
         </label>
         <input v-model="form.name" type="text" placeholder="例如 pre-harbor / prod-cluster" :disabled="formLoading" />
       </div>
@@ -1002,7 +1000,7 @@ onUnmounted(() => {
       </div>
 
       <div class="form-row">
-        <label>{{ formMode === 'edit' ? 'Kubeconfig' : 'Kubeconfig' }}</label>
+        <label>Kubeconfig</label>
         <div class="tabs">
           <button
             type="button"
@@ -1023,7 +1021,7 @@ onUnmounted(() => {
             ref="yamlInput"
             v-model="form.kubeconfig"
             class="kubeconfig-yaml"
-            :placeholder="formLoading ? '正在加载已保存的 kubeconfig…' : '粘贴 kubeconfig YAML 内容'"
+            :placeholder="formLoading ? '正在加载已保存的配置…' : '粘贴 kubeconfig YAML'"
             :disabled="formLoading"
             @input="onKubeconfigInput"
             @paste="onKubeconfigPaste"
@@ -1064,7 +1062,7 @@ onUnmounted(() => {
         <input
           v-model="form.serverOverride"
           type="text"
-          :placeholder="formMode === 'edit' ? '当前 kubeconfig 内 server' : '留空则使用 kubeconfig 内 server'"
+          :placeholder="formMode === 'edit' ? '当前配置内 server' : '留空则使用配置内 server'"
           :disabled="formLoading"
           @input="scheduleFormHostSuggest"
         />
@@ -1074,7 +1072,7 @@ onUnmounted(() => {
         <label>
           Hosts
           <span v-if="formHostExistingIP" class="muted">（已引用 Hosts 中该域名的 IP；可改后点添加覆盖）</span>
-          <span v-else class="muted">（可选；粘贴 kubeconfig 后自动填入 <code>10.10.10.10 域名</code>，请改 IP 后添加）</span>
+          <span v-else class="muted">（可选；粘贴配置后自动填入 <code>10.10.10.10 域名</code>，请改 IP 后添加）</span>
         </label>
         <div v-if="formHostDetectedHostname" class="muted form-host-detected">
           识别域名：<code>{{ formHostDetectedHostname }}</code>

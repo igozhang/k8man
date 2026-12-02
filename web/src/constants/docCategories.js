@@ -15,7 +15,7 @@ export function docCategoryLabel(value) {
   return hit?.label || v || '—'
 }
 
-/** 日·所有基地巡检报告的地址是 /docs/inspectallYYYYMMDD */
+/** 日·全部集群巡检报告地址：/docs/inspectallYYYYMMDD */
 export function docPublicId(doc) {
   const slug = String(doc?.slug || '').trim()
   if (/^inspectall\d{8}$/.test(slug)) return slug

@@ -16,22 +16,22 @@ defineExpose({ setOpen })
   <details ref="root" class="inspect-rules" open>
     <summary>{{ title }}</summary>
     <p class="inspect-rules-lead">
-      「巡检」摘要与「诊断」表格共用同一套规则：先按对象当前状态给出<strong>基线级别</strong>，再按问题已持续多久做<strong>时间降级</strong>。页面上看到的都是降级后的级别；仅「提示」不会把集群刷成故障态。占行只看问题现在是否仍成立；Warning 事件默认挂到已有行的说明里。Restarts 是例外：Pod 已 Ready 也可单独占行。
+      「巡检」与「诊断」共用规则：先按对象现状定<strong>基线级别</strong>，再按持续时长做<strong>时间降级</strong>。页面展示的是降级后级别；仅「提示」不会刷成故障态。占行看问题是否仍成立；Warning 默认挂到已有行。Restarts 例外：Pod 已 Ready 也可单独占行。
     </p>
 
     <h3>一、基线四级（刚出现、尚未降级）</h3>
     <ul>
-      <li><strong>严重：</strong>kubeconfig 不通；节点 Ready≠True；负载 ready=0；Pod CrashLoop / ImagePull / CreateContainerError / OOMKilled / Failed（排除 Evicted 等残留）；NFS 使用率 ≥ 80%。</li>
+      <li><strong>严重：</strong>配置不通；节点 Ready≠True；负载 ready=0；Pod CrashLoop / ImagePull / CreateContainerError / OOMKilled / Failed（排除 Evicted 等残留）；NFS 使用率 ≥ 80%。</li>
       <li><strong>错误：</strong>负载 0&lt;ready&lt;desired；节点 Disk/Memory/PID/Network 压力；Pod Running 未就绪或 Unknown；Pending Unschedulable 超过 2 分钟。</li>
       <li><strong>警告：</strong>CPU/内存 ≥ 90%；DaemonSet 仅 misscheduled；其它 Pending 超过 15 分钟；Restarts；独立成行的调度/挂载失败；大 POD（非持久化 &gt;5Gi）。从严重/错误降下来的项也会落在警告。</li>
-      <li><strong>提示：</strong>不是新的事件类型，而是可降级问题的终点。诊断表默认隐藏（勾选「显示提示」或筛「提示」可见）；巡检摘要在仅有提示时写「N 提示」，不当故障成块。kubeconfig / 用量 / 压力 / Restarts / 独立事件 / 大 POD / NFS 使用率不降级，到不了提示。</li>
+      <li><strong>提示：</strong>可降级问题的终点。诊断表默认隐藏（勾选「显示提示」或筛「提示」可见）；巡检摘要仅有提示时写「N 提示」，不当故障成块。配置连通 / 用量 / 压力 / Restarts / 独立事件 / 大 POD / NFS 使用率不降级，到不了提示。</li>
     </ul>
 
     <h3>二、时间降级</h3>
     <ul>
       <li>同一问题连续成立满 <strong>30 天降 1 级</strong>，满 <strong>60 天再降 1 级</strong>，最低到提示。时钟用条件首次成立时间（如 Ready=False 的 LastTransitionTime），不随每次重启刷新。</li>
       <li>例：普通命名空间 ImagePullBackOff 基线为严重 → 满 60 天可收敛为警告；系统命名空间最多降 1 级且不低于错误，不会落到警告/提示。</li>
-      <li><strong>不降级：</strong>kubeconfig、节点 CPU/内存用量、节点压力、Restarts、独立事件、大 POD、NFS 使用率。其中 Restarts 满 30 天从列表消失，不会变成提示。</li>
+      <li><strong>不降级：</strong>配置连通、节点 CPU/内存用量、节点压力、Restarts、独立事件、大 POD、NFS 使用率。其中 Restarts 满 30 天从列表消失，不会变成提示。</li>
       <li>节点 NotReady 可降；Ready 节点为 0 或未就绪 ≥ 半数时，该组节点问题整组不降。</li>
       <li>仍在 CrashLoop / OOM 的，降级下限是错误。kube-system / kube-public / kube-node-lease / istio-system / istio-operator / cattle-* / calico-* 最多降 1 级且不低于错误。</li>
     </ul>

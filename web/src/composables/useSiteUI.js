@@ -2,7 +2,7 @@ import { computed, ref } from 'vue'
 import { readApi } from '../api'
 import { TTL, cacheFresh, cacheGet, cacheKey, cacheLoad } from '../utils/resourceCache'
 
-const DEFAULT_SITE_TITLE = 'k8s多集群运维'
+const DEFAULT_SITE_TITLE = 'K8s 多集群运维'
 
 const UI_KEY = cacheKey('ui', 'local')
 
@@ -13,7 +13,7 @@ const ui = ref({
   hasBanner: !!cachedUI?.hasBanner,
   bannerUrl: cachedUI?.bannerUrl || '/banner',
   iconUrl: cachedUI?.iconUrl || '/icon',
-  version: cachedUI?.version || '0.1.0'
+  version: cachedUI?.version || '0.1.1'
 })
 
 const mediaStamp = ref(cacheGet(UI_KEY)?.at || Date.now())
@@ -37,7 +37,7 @@ function applyUI(data, { refreshMedia = false } = {}) {
     hasBanner: !!data.hasBanner,
     bannerUrl: data.bannerUrl || '/banner',
     iconUrl: data.iconUrl || '/icon',
-    version: data.version || '0.1.0'
+    version: data.version || '0.1.1'
   }
   document.title = ui.value.title
   if (refreshMedia) {

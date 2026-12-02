@@ -105,7 +105,7 @@ async function save() {
     <div class="toolbar">
       <div>
         <h1>{{ isEdit ? '编辑文档' : '新建文档' }}</h1>
-        <p class="page-desc">使用 Markdown 编写运维手册。</p>
+        <p class="page-desc">用 Markdown 编写运维手册。</p>
       </div>
       <div class="actions">
         <RouterLink v-if="isEdit" class="btn" :to="`/docs/${route.params.id}`">返回详情</RouterLink>

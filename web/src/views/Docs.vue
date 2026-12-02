@@ -207,7 +207,7 @@ onUnmounted(() => {
     <div class="toolbar">
       <div>
         <h1>运维文档</h1>
-        <p class="page-desc">记录故障处理、迁移步骤与值班笔记。</p>
+        <p class="page-desc">故障处理、迁移步骤与值班笔记。</p>
       </div>
       <RouterLink v-if="canWrite" class="btn btn-primary" to="/docs/edit">新建文档</RouterLink>
     </div>
